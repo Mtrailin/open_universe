@@ -1,0 +1,96 @@
+# Comment file for Docs/SCAFFOLD_README.md
+# One entry per source line, keyed by matching line number (L<n> = line n of the source file).
+# Append-only: never delete lines in this file. Every update adds a timestamped entry to the update log at the end.
+L1 [2026-12-12 03:14 CST] heading: Scaffold — what turns open_universe into a buildable UE 5.8 project
+L2 [2026-12-12 03:14 CST] (blank line)
+L3 [2026-12-12 03:14 CST] APPLIED AND PUSHED 2026-12-11, at Mike's explicit direction. This
+L4 [2026-12-12 03:14 CST] scaffold and the voxel bridge were copied into the repo and pushed to
+L5 [2026-12-12 03:14 CST] `main` on GitHub (commits `14432a6` and `b93d9b0`; engine-image tag
+L6 [2026-12-12 03:14 CST] bump to `dev-5.8.3` in `4f19441`). Earlier versions of this file said
+L7 [2026-12-12 03:14 CST] "STAGED, NOT APPLIED" — that was true when written on 2026-12-10 and
+L8 [2026-12-12 03:14 CST] stopped being true the next day; the stale text was pushed unchanged
+L9 [2026-12-12 03:14 CST] and has now been corrected. The code is still uncompiled in Unreal;
+L10 [2026-12-12 03:14 CST] the first compile runs on a cloud VM (see `cloud/README.md`).
+L11 [2026-12-12 03:14 CST] (blank line)
+L12 [2026-12-12 03:14 CST] heading: What the repo was missing (from APPLY.md)
+L13 [2026-12-12 03:14 CST] (blank line)
+L14 [2026-12-12 03:14 CST] The repo is voxel C++ modules only: no `.uproject`, no `Target.cs`, no
+L15 [2026-12-12 03:14 CST] `.Build.cs`, and the classes the headers reference (`UVoxelChunk`,
+L16 [2026-12-12 03:14 CST] `UVoxelMeshGenerator`, `UVoxelFusionProcessor`, `UVoxelWorldSubsystem`,
+L17 [2026-12-12 03:14 CST] `AVoxelWorldActor`) were never written. The bridge (`../ue/`, `../core/`)
+L18 [2026-12-12 03:14 CST] closed the loader gaps; this scaffold closes the project gaps.
+L19 [2026-12-12 03:14 CST] (blank line)
+L20 [2026-12-12 03:14 CST] heading: What this folder adds (paths are repo-relative destinations)
+L21 [2026-12-12 03:14 CST] (blank line)
+L22 [2026-12-12 03:14 CST] table row: File here | Destination in the repo | What it is
+L23 [2026-12-12 03:14 CST] table row: --- | --- | ---
+L24 [2026-12-12 03:14 CST] table row: `OpenUniverse.uproject` | repo root | Host project, UE 5.8, modules OpenUniverse + VoxelWorldCore + VoxelDataIngest
+L25 [2026-12-12 03:14 CST] table row: `Source/OpenUniverse.Target.cs` | `Source/` | Game target
+L26 [2026-12-12 03:14 CST] table row: `Source/OpenUniverseEditor.Target.cs` | `Source/` | Editor target
+L27 [2026-12-12 03:14 CST] table row: `Source/OpenUniverse/OpenUniverse.Build.cs` | `Source/OpenUniverse/` | Game module build rules
+L28 [2026-12-12 03:14 CST] table row: `Source/VoxelWorldCore/VoxelWorldCore.Build.cs` | `Source/VoxelWorldCore/` | Core module: Core, Engine, ProceduralMeshComponent
+L29 [2026-12-12 03:14 CST] table row: `Source/VoxelDataIngest/VoxelDataIngest.Build.cs` | `Source/VoxelDataIngest/` | Ingest module: depends on VoxelWorldCore (packet + source base)
+L30 [2026-12-12 03:14 CST] table row: `Source/VoxelWorldCore/Public/VoxelMeshGenerator.h` | `Source/VoxelWorldCore/Public/` | Abstract mesher + `UHeightfieldMeshGenerator` (wraps `core/VoxelMesher`)
+L31 [2026-12-12 03:14 CST] table row: `Source/VoxelWorldCore/Private/VoxelMeshGenerator.cpp` | `Source/VoxelWorldCore/Private/` | Wrapper implementation
+L32 [2026-12-12 03:14 CST] table row: `Source/VoxelWorldCore/Public/VoxelChunk.h` | `Source/VoxelWorldCore/Public/` | `UVoxelChunk`: one chunk's surface grid + its mesh component
+L33 [2026-12-12 03:14 CST] table row: `Source/VoxelWorldCore/Private/VoxelChunk.cpp` | `Source/VoxelWorldCore/Private/` | Chunk init
+L34 [2026-12-12 03:14 CST] table row: `Source/VoxelWorldCore/Public/VoxelFusionProcessor.h` | `Source/VoxelWorldCore/Public/` | `UVoxelFusionProcessor`: merges packets into chunks
+L35 [2026-12-12 03:14 CST] table row: `Source/VoxelWorldCore/Private/VoxelFusionProcessor.cpp` | `Source/VoxelWorldCore/Private/` | Fusion (adopt / overwrite / nearest-neighbour resample)
+L36 [2026-12-12 03:14 CST] table row: `Source/VoxelWorldCore/Private/VoxelVolumeComponent.cpp` | `Source/VoxelWorldCore/Private/` | Implements the repo's `UVoxelVolumeComponent.h`: sources -> packet
+L37 [2026-12-12 03:14 CST] table row: `Source/VoxelWorldCore/Public/VoxelWorldActor.h` | `Source/VoxelWorldCore/Public/` | `AVoxelWorldActor`: owns the volume component, registers data sources
+L38 [2026-12-12 03:14 CST] table row: `Source/VoxelWorldCore/Private/VoxelWorldActor.cpp` | `Source/VoxelWorldCore/Private/` | Actor implementation
+L39 [2026-12-12 03:14 CST] table row: `Source/VoxelWorldCore/Public/VoxelWorldSubsystem.h` | `Source/VoxelWorldCore/Public/` | `UVoxelWorldSubsystem`: finds/spawns the world actor
+L40 [2026-12-12 03:14 CST] table row: `Source/VoxelWorldCore/Private/VoxelWorldSubsystem.cpp` | `Source/VoxelWorldCore/Private/` | Subsystem implementation
+L41 [2026-12-12 03:14 CST] table row: `apply.sh` | — (run from `voxel-bridge/`) | Copies scaffold + bridge files into `repo/`; run 2026-12-11 to apply before pushing
+L42 [2026-12-12 03:14 CST] (blank line)
+L43 [2026-12-12 03:14 CST] `apply.sh` also copied the bridge files per APPLY.md (`core/VoxelHeightfield`
+L44 [2026-12-12 03:14 CST] into `Source/VoxelDataIngest/`, `core/VoxelMesher` into
+L45 [2026-12-12 03:14 CST] `Source/VoxelWorldCore/`, `ue/VoxelDataPacket.h`,
+L46 [2026-12-12 03:14 CST] `ue/VoxelDataSourceUtils.h`, the two loader replacements, and the
+L47 [2026-12-12 03:14 CST] `tools/*.py` scripts into `Tools/`), and deletes the `UVOXELDATAPACKET`
+L48 [2026-12-12 03:14 CST] sketch that `VoxelDataPacket.h` replaces.
+L49 [2026-12-12 03:14 CST] (blank line)
+L50 [2026-12-12 03:14 CST] heading: How the pieces wire together
+L51 [2026-12-12 03:14 CST] (blank line)
+L52 [2026-12-12 03:14 CST] code fence
+L53 [2026-12-12 03:14 CST] AVoxelWorldActor (in the level)
+L54 [2026-12-12 03:14 CST] └─ UVoxelVolumeComponent
+L55 [2026-12-12 03:14 CST] ├─ DataSources: UElevationDataSource (.vhf path) / UBathymetryDataSource
+L56 [2026-12-12 03:14 CST] │    └─ LoadRegionAsync() -> UVoxelDataPacket (surface heights)
+L57 [2026-12-12 03:14 CST] ├─ UVoxelFusionProcessor: packet -> UVoxelChunk (one chunk per packet, v1)
+L58 [2026-12-12 03:14 CST] └─ UHeightfieldMeshGenerator: packet -> VoxelBridge::MeshHeightfield
+L59 [2026-12-12 03:14 CST] -> FVoxelMeshData -> UProceduralMeshComponent section on the chunk
+L60 [2026-12-12 03:14 CST] code fence
+L61 [2026-12-12 03:14 CST] (blank line)
+L62 [2026-12-12 03:14 CST] Module dependency direction (no cycles): VoxelDataIngest depends on
+L63 [2026-12-12 03:14 CST] VoxelWorldCore (packet header + source base). VoxelWorldCore depends on
+L64 [2026-12-12 03:14 CST] nothing project-internal. That is why the dependency-free mesher core
+L65 [2026-12-12 03:14 CST] (`core/VoxelMesher.h/.cpp`) lives in VoxelWorldCore, not VoxelDataIngest.
+L66 [2026-12-12 03:14 CST] (blank line)
+L67 [2026-12-12 03:14 CST] heading: Simplifications in v1 (documented, not hidden)
+L68 [2026-12-12 03:14 CST] (blank line)
+L69 [2026-12-12 03:14 CST] list item: - One chunk per packet, keyed by the chunk containing the packet's bounds
+L70 [2026-12-12 03:14 CST] minimum corner at LOD 0. Multi-packet chunk tiling is a later step.
+L71 [2026-12-12 03:14 CST] list item: - One data source per chunk: the first registered source that
+L72 [2026-12-12 03:14 CST] `CanProvideData()` wins. The fusion processor can merge later packets
+L73 [2026-12-12 03:14 CST] into the same chunk, but v1 does not start a second load for a chunk
+L74 [2026-12-12 03:14 CST] that already has one in flight.
+L75 [2026-12-12 03:14 CST] list item: - The mesher emits a top surface + side skirts, no bottom cap, and
+L76 [2026-12-12 03:14 CST] no LOD morphing. `MaxLOD` is accepted but chunks are built at LOD 0.
+L77 [2026-12-12 03:14 CST] list item: - No streaming around the view yet (`StreamChunksAroundView` is a stub
+L78 [2026-12-12 03:14 CST] that does nothing); regions are loaded only when `RequestRegion` is
+L79 [2026-12-12 03:14 CST] called (e.g. from the actor or Blueprint).
+L80 [2026-12-12 03:14 CST] list item: - The volume component's world mapping is the bridge convention: the
+L81 [2026-12-12 03:14 CST] tile's top-left corner maps to UE world (0,0), UE +X east, UE +Y south,
+L82 [2026-12-12 03:14 CST] Z up in metres. See `ue/ElevationDataSource.cpp` in the bridge.
+L83 [2026-12-12 03:14 CST] (blank line)
+L84 [2026-12-12 03:14 CST] heading: First compile (on the UE 5.8 build machine)
+L85 [2026-12-12 03:14 CST] (blank line)
+L86 [2026-12-12 03:14 CST] See `cloud/README.md` in the repo. In short: clone, open the
+L87 [2026-12-12 03:14 CST] `.uproject` in the UE 5.8 editor (or run the Docker build), fix
+L88 [2026-12-12 03:14 CST] whatever UHT/UBT complains about — none of this has ever been through
+L89 [2026-12-12 03:14 CST] the UE compiler — then create a `UElevationDataSource` asset pointing
+L90 [2026-12-12 03:14 CST] at a `.vhf` from one real SRTM tile and call `RequestRegion` for the
+L91 [2026-12-12 03:14 CST] tile's bounds.
+--- UPDATE LOG (append-only) ---
+[2026-12-12 03:14 CST] Comment file created, covering all 91 lines of Docs/SCAFFOLD_README.md as corrected. Corrected 2026-12-12: opening rewritten. It said STAGED, NOT APPLIED and apply only on the build machine after Mike reviews the diff. That was true when written on 2026-12-10 and false after 2026-12-11, when the scaffold was applied and pushed to main at Mike's direction (commits 14432a6, b93d9b0, 4f19441). The stale text was pushed unchanged; this correction records the true state. Code remains uncompiled in Unreal.

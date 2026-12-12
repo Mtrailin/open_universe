@@ -5,6 +5,16 @@ exact next steps. Everything lives in `~/workspace/voxel-bridge/`.
 Nothing was pushed to GitHub, nothing was spent, no keys were used,
 no huge datasets were downloaded, and Mike's machines were not contacted.
 
+> **Update 2026-12-11:** The paragraph above and every "staged, not
+> applied / nothing pushed" statement in this report describe the state
+> on 2026-12-10, when it was written. On 2026-12-11, at Mike's explicit
+> direction, the scaffold was applied to the repo and pushed to
+> `main` on GitHub (commits `14432a6` and `b93d9b0`), followed by an
+> engine-image tag bump to `dev-5.8.3` and a cloud README refresh
+> (commit `4f19441`). The code is still uncompiled in Unreal; the first
+> compile on a cloud VM is the next step. Where this report and that
+> update disagree, the update is the current truth.
+
 ## 1. What was built
 
 ### 1.1 The bridge (already existed; re-verified, then extended)

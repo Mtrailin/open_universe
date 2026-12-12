@@ -1,0 +1,272 @@
+# Comment file for Docs/BUILD_REPORT.md
+# One entry per source line, keyed by matching line number (L<n> = line n of the source file).
+# Append-only: never delete lines in this file. Every update adds a timestamped entry to the update log at the end.
+L1 [2026-12-12 03:14 CST] heading: Open Universe — Build Report (2026-12-10)
+L2 [2026-12-12 03:14 CST] (blank line)
+L3 [2026-12-12 03:14 CST] What was built on this VM, what was tested, what is blocked, and the
+L4 [2026-12-12 03:14 CST] exact next steps. Everything lives in `~/workspace/voxel-bridge/`.
+L5 [2026-12-12 03:14 CST] Nothing was pushed to GitHub, nothing was spent, no keys were used,
+L6 [2026-12-12 03:14 CST] no huge datasets were downloaded, and Mike's machines were not contacted.
+L7 [2026-12-12 03:14 CST] (blank line)
+L8 [2026-12-12 03:14 CST] update note: **Update 2026-12-11:** The paragraph above and every "staged, not
+L9 [2026-12-12 03:14 CST] update note: applied / nothing pushed" statement in this report describe the state
+L10 [2026-12-12 03:14 CST] update note: on 2026-12-10, when it was written. On 2026-12-11, at Mike's explicit
+L11 [2026-12-12 03:14 CST] update note: direction, the scaffold was applied to the repo and pushed to
+L12 [2026-12-12 03:14 CST] update note: `main` on GitHub (commits `14432a6` and `b93d9b0`), followed by an
+L13 [2026-12-12 03:14 CST] update note: engine-image tag bump to `dev-5.8.3` and a cloud README refresh
+L14 [2026-12-12 03:14 CST] update note: (commit `4f19441`). The code is still uncompiled in Unreal; the first
+L15 [2026-12-12 03:14 CST] update note: compile on a cloud VM is the next step. Where this report and that
+L16 [2026-12-12 03:14 CST] update note: update disagree, the update is the current truth.
+L17 [2026-12-12 03:14 CST] (blank line)
+L18 [2026-12-12 03:14 CST] heading: 1. What was built
+L19 [2026-12-12 03:14 CST] (blank line)
+L20 [2026-12-12 03:14 CST] heading: 1.1 The bridge (already existed; re-verified, then extended)
+L21 [2026-12-12 03:14 CST] (blank line)
+L22 [2026-12-12 03:14 CST] `BRIDGE_README.md` and `APPLY.md` are the design record. The shape:
+L23 [2026-12-12 03:14 CST] GDAL stays out of the plugin; `tools/preprocess.py` converts NASA
+L24 [2026-12-12 03:14 CST] GeoTIFF to a small binary `.vhf` heightfield (36-byte header + float32
+L25 [2026-12-12 03:14 CST] grid); the C++ reads only `.vhf`, so it is dependency-free. Elevation
+L26 [2026-12-12 03:14 CST] and bathymetry loaders were already complete; hyperspectral / ocean /
+L27 [2026-12-12 03:14 CST] soil / geophysical are documented TODOs.
+L28 [2026-12-12 03:14 CST] (blank line)
+L29 [2026-12-12 03:14 CST] **New this run — the mesher core** (`core/VoxelMesher.h`,
+L30 [2026-12-12 03:14 CST] `core/VoxelMesher.cpp`, `test/test_mesher.cpp`): heightfield -> mesh.
+L31 [2026-12-12 03:14 CST] Plain `HeightfieldGrid` input (no `VoxelHeightfield.h` dependency, so
+L32 [2026-12-12 03:14 CST] it can live in VoxelWorldCore without a module cycle). Vertices at cell
+L33 [2026-12-12 03:14 CST] centres, winding CCW from above (+Z), 2 triangles per quad, quads
+L34 [2026-12-12 03:14 CST] touching a NoData column are dropped (leaving a hole), side skirts down
+L35 [2026-12-12 03:14 CST] to `SkirtBottomZ`, no bottom cap, normals from central differences.
+L36 [2026-12-12 03:14 CST] (blank line)
+L37 [2026-12-12 03:14 CST] heading: 1.2 The scaffold (STAGED in `scaffold/`, NOT applied — see §4)
+L38 [2026-12-12 03:14 CST] (blank line)
+L39 [2026-12-12 03:14 CST] Turns the repo from "collection of TODO stubs" into a buildable UE 5.8
+L40 [2026-12-12 03:14 CST] game project. It is a **game project, not a `.uplugin`** — the world
+L41 [2026-12-12 03:14 CST] code is game code, and a project is simpler to open, build, and ship
+L42 [2026-12-12 03:14 CST] than a plugin.
+L43 [2026-12-12 03:14 CST] (blank line)
+L44 [2026-12-12 03:14 CST] list item: - `scaffold/OpenUniverse.uproject` (UE 5.8)
+L45 [2026-12-12 03:14 CST] list item: - `scaffold/Source/OpenUniverse.Target.cs`, `OpenUniverseEditor.Target.cs`
+L46 [2026-12-12 03:14 CST] list item: - `scaffold/Source/OpenUniverse/OpenUniverse.Build.cs`
+L47 [2026-12-12 03:14 CST] list item: - `scaffold/Source/VoxelWorldCore/VoxelWorldCore.Build.cs`
+L48 [2026-12-12 03:14 CST] list item: - `scaffold/Source/VoxelDataIngest/VoxelDataIngest.Build.cs`
+L49 [2026-12-12 03:14 CST] list item: - `scaffold/Source/VoxelWorldCore/Public/` — `VoxelMeshGenerator.h`
+L50 [2026-12-12 03:14 CST] (wraps the mesher core for UE), `VoxelChunk.h` (one packet -> one
+L51 [2026-12-12 03:14 CST] chunk), `VoxelFusionProcessor.h` (multi-source merge, one source per
+L52 [2026-12-12 03:14 CST] chunk in v1), `VoxelWorldActor.h` (places the world; must sit at the
+L53 [2026-12-12 03:14 CST] origin — tile top-left maps to UE (0,0), +X east, +Y south, Z up in
+L54 [2026-12-12 03:14 CST] metres), `VoxelWorldSubsystem.h` (owns the data sources, drives
+L55 [2026-12-12 03:14 CST] async loads).
+L56 [2026-12-12 03:14 CST] list item: - `scaffold/Source/VoxelWorldCore/Private/` — the matching `.cpp`
+L57 [2026-12-12 03:14 CST] files, including `VoxelVolumeComponent.cpp` (the volume class the
+L58 [2026-12-12 03:14 CST] data sources feed; builds a `UProceduralMeshComponent` from a packet
+L59 [2026-12-12 03:14 CST] via the mesher and serves voxels through `TFuture` async loads).
+L60 [2026-12-12 03:14 CST] list item: - `scaffold/Config/DefaultEngine.ini` — minimal; maps and rendering
+L61 [2026-12-12 03:14 CST] settings come later.
+L62 [2026-12-12 03:14 CST] list item: - `scaffold/apply.sh` — copies the bridge + scaffold into a local repo
+L63 [2026-12-12 03:14 CST] clone. Guarded: refuses to run unless `REPO_APPLY_CONFIRMED=1` is
+L64 [2026-12-12 03:14 CST] set. It was **never run here** (see §4).
+L65 [2026-12-12 03:14 CST] list item: - `scaffold/README.md` — the apply + first-compile instructions.
+L66 [2026-12-12 03:14 CST] (blank line)
+L67 [2026-12-12 03:14 CST] v1 simplifications (deliberate, written in the scaffold README): one
+L68 [2026-12-12 03:14 CST] chunk per packet, one source per chunk, LOD 0 only, no view-based
+L69 [2026-12-12 03:14 CST] streaming, world actor at the origin. Streaming, LOD, and multi-source
+L70 [2026-12-12 03:14 CST] fusion per chunk are the next architecture steps, not this run.
+L71 [2026-12-12 03:14 CST] (blank line)
+L72 [2026-12-12 03:14 CST] Two bugs were caught and fixed while writing: the fusion processor
+L73 [2026-12-12 03:14 CST] overwrote the chunk key (now passes `Chunk->Key` to `Init`), and the
+L74 [2026-12-12 03:14 CST] world actor set `RootComponent` to the volume component (invalid — now
+L75 [2026-12-12 03:14 CST] creates a `USceneComponent` root).
+L76 [2026-12-12 03:14 CST] (blank line)
+L77 [2026-12-12 03:14 CST] heading: 1.3 New data-source tools (`tools/`)
+L78 [2026-12-12 03:14 CST] (blank line)
+L79 [2026-12-12 03:14 CST] list item: - **`tools/google_elevation.py`** — Google Elevation API client:
+L80 [2026-12-12 03:14 CST] fetches elevations for a lat/lng grid (centre or bbox, default 30 m
+L81 [2026-12-12 03:14 CST] cells) and writes `.vhf`. Key read only from the environment
+L82 [2026-12-12 03:14 CST] (`GOOGLE_MAPS_API_KEY` / `GOOGLE_ELEVATION_API_KEY`), never
+L83 [2026-12-12 03:14 CST] hardcoded; 512 locations per request; `--dry-run` prints the plan
+L84 [2026-12-12 03:14 CST] and cost; `--self-test` uses a synthetic hill, no key, no network.
+L85 [2026-12-12 03:14 CST] Pricing: 5,000 requests/month free, then $5.00 per 1,000 requests.
+L86 [2026-12-12 03:14 CST] A 64×64 grid is 8 requests, $0.00. **The live path was never run —
+L87 [2026-12-12 03:14 CST] no key exists on this VM.**
+L88 [2026-12-12 03:14 CST] list item: - **`tools/building_footprints.py`** — Microsoft Global ML Building
+L89 [2026-12-12 03:14 CST] Footprints ingester. Downloads a tile (`.csv.gz`, line-delimited
+L90 [2026-12-12 03:14 CST] GeoJSON) and converts footprints (+ heights where present) into
+L91 [2026-12-12 03:14 CST] voxel columns in a new sparse binary format, `.vxc`: magic `VXC1`,
+L92 [2026-12-12 03:14 CST] 28-byte header (count, cell size, origin X/Y, cols, rows), then
+L93 [2026-12-12 03:14 CST] 16-byte records (col, row, baseZ, topZ). `--vhf` also emits a
+L94 [2026-12-12 03:14 CST] roof-height `.vhf`; `--terrain` takes baseZ from a `.vhf`;
+L95 [2026-12-12 03:14 CST] `--default-height` 6.0 m when height is missing; `--limit`;
+L96 [2026-12-12 03:14 CST] `--self-test` with an embedded 2-building sample and read-back.
+L97 [2026-12-12 03:14 CST] Licence: CDLA Permissive 2.0; 1.4B buildings, only ~225M have
+L98 [2026-12-12 03:14 CST] heights. One real tile was downloaded and converted (see §2).
+L99 [2026-12-12 03:14 CST] **Design note:** a dense roof `.vhf` over a whole tile is the wrong
+L100 [2026-12-12 03:14 CST] representation for sparse buildings over a large area — the writer
+L101 [2026-12-12 03:14 CST] now refuses grids over 10M cells (~40 MB, mostly NoData) instead of
+L102 [2026-12-12 03:14 CST] writing a giant file. The sparse `.vxc` is the real output.
+L103 [2026-12-12 03:14 CST] list item: - **`tools/osm_roads.py`** — OpenStreetMap roads reader. Queries the
+L104 [2026-12-12 03:14 CST] Overpass API for `highway=*` ways in a small bbox and emits JSON
+L105 [2026-12-12 03:14 CST] polylines in EPSG:3857 metres with the highway type and name where
+L106 [2026-12-12 03:14 CST] tagged (`{"origin": [x, y], "bbox": [...], "roads": [...]}`). OSM
+L107 [2026-12-12 03:14 CST] data (c) OpenStreetMap contributors, ODbL. `--dry-run` prints the
+L108 [2026-12-12 03:14 CST] query; `--self-test` uses an embedded sample, no network. **The live
+L109 [2026-12-12 03:14 CST] Overpass fetch timed out from this VM (60 s) and was not retried —
+L110 [2026-12-12 03:14 CST] the live path is untested; see §4.**
+L111 [2026-12-12 03:14 CST] (blank line)
+L112 [2026-12-12 03:14 CST] heading: 1.4 Cloud-build setup (`cloud/`)
+L113 [2026-12-12 03:14 CST] (blank line)
+L114 [2026-12-12 03:14 CST] list item: - `cloud/Dockerfile` — project staged on top of Epic's prebuilt
+L115 [2026-12-12 03:14 CST] `ghcr.io/epicgames/unreal-engine:dev-5.8.2` image (ARG to move to
+L116 [2026-12-12 03:14 CST] 5.8.3+). The engine is NOT compiled here; the image only adds the
+L117 [2026-12-12 03:14 CST] project and runs the project compile at container start.
+L118 [2026-12-12 03:14 CST] list item: - `cloud/compile.sh` — runs inside the container: builds the Editor
+L119 [2026-12-12 03:14 CST] target in Development (UHT + all modules). A packaged game build
+L120 [2026-12-12 03:14 CST] (RunUAT BuildCookRun) is a later step, once this passes.
+L121 [2026-12-12 03:14 CST] list item: - `cloud/build.sh` — host-side: checks Docker + the `.uproject`,
+L122 [2026-12-12 03:14 CST] builds the image, runs the compile, logs to `BuildLogs/compile.log`.
+L123 [2026-12-12 03:14 CST] list item: - `cloud/README.md` — VM sizing (16-32 vCPU, 64 GB RAM, 500 GB disk,
+L124 [2026-12-12 03:14 CST] Ubuntu 24.04), registry access (link Epic + GitHub, join the
+L125 [2026-12-12 03:14 CST] EpicGames org, `docker login ghcr.io`), provider options and costs
+L126 [2026-12-12 03:14 CST] (GCP $300 trial confirmed; the $250,000 FoundersCard credits are
+L127 [2026-12-12 03:14 CST] UNVERIFIED — check the GCP billing console), and what to do when the
+L128 [2026-12-12 03:14 CST] first compile fails (expected; fix and rebuild).
+L129 [2026-12-12 03:14 CST] (blank line)
+L130 [2026-12-12 03:14 CST] heading: 2. Test results
+L131 [2026-12-12 03:14 CST] (blank line)
+L132 [2026-12-12 03:14 CST] `bash test/run_test.sh` — **ALL PASS**. Full output, from a clean state:
+L133 [2026-12-12 03:14 CST] (blank line)
+L134 [2026-12-12 03:14 CST] list item: - Step 1-2: synthetic GeoTIFF -> `.vhf` (preprocess).
+L135 [2026-12-12 03:14 CST] list item: - Step 3: bridge C++ test — **32 checks pass** (header, grid, NoData,
+L136 [2026-12-12 03:14 CST] hole-fill, packet contents).
+L137 [2026-12-12 03:14 CST] list item: - Step 4: mesher C++ test — **31 checks pass**. Hand-computed values
+L138 [2026-12-12 03:14 CST] on the synthetic 8×6 grid (30 m cells, origin (0,180), NoData at
+L139 [2026-12-12 03:14 CST] col 6 row 4, peak 50 at col 3 row 2): filled grid 96 vertices
+L140 [2026-12-12 03:14 CST] (48 top + 48 skirt), 70 top triangles, 48 skirt, 118 total, peak
+L141 [2026-12-12 03:14 CST] vertex at (105,105,50) with normal (0,0,1); unfilled grid 95
+L142 [2026-12-12 03:14 CST] vertices, 62 top, 48 skirt, 110 total; 2×2 grid 12 vertices, 2 top,
+L143 [2026-12-12 03:14 CST] 8 skirt, 10 total.
+L144 [2026-12-12 03:14 CST] list item: - Step 5 (new): tool self-tests, no network, no keys — Google
+L145 [2026-12-12 03:14 CST] Elevation self-test (64×64 synthetic hill, read-back verified),
+L146 [2026-12-12 03:14 CST] building-footprints self-test (2 buildings -> 10 columns, tops
+L147 [2026-12-12 03:14 CST] [6.0, 12.5], `.vxc` round-trip + roof `.vhf` tops verified), OSM
+L148 [2026-12-12 03:14 CST] self-test (2 ways parsed, node ignored, mercator math verified).
+L149 [2026-12-12 03:14 CST] (blank line)
+L150 [2026-12-12 03:14 CST] Real-data conversion (test-sized, the only downloads this run):
+L151 [2026-12-12 03:14 CST] list item: - Microsoft footprints, Canada quadkey `021031031` (152.5 KB,
+L152 [2026-12-12 03:14 CST] `testdata/ms-canada-021031031.csv.gz`): **1,734 buildings** (985 with
+L153 [2026-12-12 03:14 CST] height, 749 estimated at 6.0 m) -> **1,409,998 voxel columns**,
+L154 [2026-12-12 03:14 CST] `testdata/ms-canada-021031031.vxc` (22.5 MB). Header, file size, and
+L155 [2026-12-12 03:14 CST] sampled columns verified by an independent read-back; tops range
+L156 [2026-12-12 03:14 CST] 3.0-17.84 m. Conversion took ~40 s (per-cell point-in-polygon scan).
+L157 [2026-12-12 03:14 CST] list item: - A first attempt wrote a 452 MB dense roof `.vhf` for that tile
+L158 [2026-12-12 03:14 CST] (113M cells, 1.4M valid) — deleted; the 10M-cell guard in §1.3 is
+L159 [2026-12-12 03:14 CST] the fix.
+L160 [2026-12-12 03:14 CST] list item: - Google Elevation: dry-run only (64×64 = 8 requests, $0.00);
+L161 [2026-12-12 03:14 CST] self-test wrote `testdata/google-selftest.vhf` (256 cells,
+L162 [2026-12-12 03:14 CST] 378.07-384.26 m).
+L163 [2026-12-12 03:14 CST] list item: - OSM roads: self-test + dry-run only (bbox 52.26,-113.82 to
+L164 [2026-12-12 03:14 CST] 52.28,-113.80, 2,226 m × 3,638 m). No live data fetched.
+L165 [2026-12-12 03:14 CST] (blank line)
+L166 [2026-12-12 03:14 CST] **Known precision note:** `.vhf` stores the origin as float32. At
+L167 [2026-12-12 03:14 CST] EPSG:3857 magnitudes (~12.7M m) one float32 step is ~1 m, so origin
+L168 [2026-12-12 03:14 CST] round-trip error is up to ~2 m. Small next to a 30 m cell, but real:
+L169 [2026-12-12 03:14 CST] if sub-metre placement ever matters, the origin needs float64 (a
+L170 [2026-12-12 03:14 CST] `.vhf` v2 header change) or a local origin per tile.
+L171 [2026-12-12 03:14 CST] (blank line)
+L172 [2026-12-12 03:14 CST] heading: 3. What is NOT built (out of scope for this run)
+L173 [2026-12-12 03:14 CST] (blank line)
+L174 [2026-12-12 03:14 CST] list item: - The remaining loaders (hyperspectral / ocean / soil / geophysical)
+L175 [2026-12-12 03:14 CST] are still documented TODOs in the bridge.
+L176 [2026-12-12 03:14 CST] list item: - No NeRF / Mapillary photogrammetry pipeline was attempted on this
+L177 [2026-12-12 03:14 CST] VM (per the brief). Design note, §5.
+L178 [2026-12-12 03:14 CST] list item: - No packaged game, no editor level, no streaming/LOD. Those come
+L179 [2026-12-12 03:14 CST] after the first compile passes.
+L180 [2026-12-12 03:14 CST] (blank line)
+L181 [2026-12-12 03:14 CST] heading: 4. BLOCKED — what stops the next step, and why
+L182 [2026-12-12 03:14 CST] (blank line)
+L183 [2026-12-12 03:14 CST] list item: 1. **Applying the scaffold to the repo is blocked.** The fresh clone
+L184 [2026-12-12 03:14 CST] into `~/workspace/voxel-bridge/repo/` failed an execution-risk
+L185 [2026-12-12 03:14 CST] check (system security notice). Consequence: the cloned content
+L186 [2026-12-12 03:14 CST] must not be run, built, tested, imported, loaded, sourced, or
+L187 [2026-12-12 03:14 CST] opened in an editor, and no git/package commands may run inside
+L188 [2026-12-12 03:14 CST] it. Plain file viewing is allowed. The scaffold is therefore
+L189 [2026-12-12 03:14 CST] **staged, not applied**; `scaffold/apply.sh` was never run and
+L190 [2026-12-12 03:14 CST] refuses to run without `REPO_APPLY_CONFIRMED=1`. **Mike needs to
+L191 [2026-12-12 03:14 CST] give an explicit go-ahead before anything is applied to the repo.**
+L192 [2026-12-12 03:14 CST] The hook check showed only default `.sample` hooks (no active
+L193 [2026-12-12 03:14 CST] custom hooks), but the restriction still stands.
+L194 [2026-12-12 03:14 CST] list item: 2. **Cloud VM not provisioned.** No VM exists yet; `cloud/` was
+L195 [2026-12-12 03:14 CST] written but never run (per the brief). Provisioning is Mike's call
+L196 [2026-12-12 03:14 CST] (money + account). See `cloud/README.md` for the exact steps.
+L197 [2026-12-12 03:14 CST] list item: 3. **No Google Elevation API key.** The client is written and
+L198 [2026-12-12 03:14 CST] self-tested, but the live path needs a key in the environment.
+L199 [2026-12-12 03:14 CST] Mike creates it (Google Cloud Console, Elevation API enabled) and
+L200 [2026-12-12 03:14 CST] sets `GOOGLE_MAPS_API_KEY`; nothing here invents or stores one.
+L201 [2026-12-12 03:14 CST] list item: 4. **No SSH to Mike's machines.** Nothing was attempted; the laptop /
+L202 [2026-12-12 03:14 CST] live-in-new-day are not reachable from this VM and the brief
+L203 [2026-12-12 03:14 CST] forbids it.
+L204 [2026-12-12 03:14 CST] list item: 5. **OSM live fetch unverified.** The Overpass request timed out
+L205 [2026-12-12 03:14 CST] (60 s) from this VM. The tool handles the failure cleanly now
+L206 [2026-12-12 03:14 CST] (exit 1, no output written) and the offline self-test passes, but
+L207 [2026-12-12 03:14 CST] a live roads fetch has never succeeded here. Retry from the cloud
+L208 [2026-12-12 03:14 CST] VM or a machine with better Overpass access.
+L209 [2026-12-12 03:14 CST] list item: 6. **Google Photorealistic 3D Tiles must NOT be extracted.** Their
+L210 [2026-12-12 03:14 CST] Terms of Service forbid extracting, tracing, or deriving 3D
+L211 [2026-12-12 03:14 CST] objects from them, and forbid building 3D/terrain models from
+L212 [2026-12-12 03:14 CST] Google Maps content. They may be streamed/rendered only (e.g.
+L213 [2026-12-12 03:14 CST] Cesium for Unreal) — never converted into the voxel world. This
+L214 [2026-12-12 03:14 CST] is a hard rule for the project, not a technical limit.
+L215 [2026-12-12 03:14 CST] (blank line)
+L216 [2026-12-12 03:14 CST] heading: 5. Photogrammetry design note (NeRF / Mapillary)
+L217 [2026-12-12 03:14 CST] (blank line)
+L218 [2026-12-12 03:14 CST] The base world is elevation + satellite + Microsoft building
+L219 [2026-12-12 03:14 CST] footprints (all in this repo). Photogrammetry is the detail layer
+L220 [2026-12-12 03:14 CST] that grows as photos appear, not the base:
+L221 [2026-12-12 03:14 CST] (blank line)
+L222 [2026-12-12 03:14 CST] list item: - **Mapillary** (2B+ street-level images, CC BY-SA) is the photo
+L223 [2026-12-12 03:14 CST] source. Crowdsourced, growing, and licensed for reuse.
+L224 [2026-12-12 03:14 CST] list item: - **3D Gaussian Splatting / NeRF in the Wild** is the reconstruction
+L225 [2026-12-12 03:14 CST] method: it explicitly separates the static scene from transient
+L226 [2026-12-12 03:14 CST] people and cars, which fits Mike's "no rush-hour traffic" rule —
+L227 [2026-12-12 03:14 CST] the transients are removed by construction, not by filtering.
+L228 [2026-12-12 03:14 CST] list item: - **Coverage is the limit.** World-scale photogrammetry from public
+L229 [2026-12-12 03:14 CST] photos does not exist: photos cluster at landmarks and roads, and
+L230 [2026-12-12 03:14 CST] the long tail has too few overlapping shots. A 2015 UNC study
+L231 [2026-12-12 03:14 CST] rebuilt 12,903 landmark models from 100M photos; that is the
+L232 [2026-12-12 03:14 CST] ceiling of what was possible then, and the shape of the problem
+L233 [2026-12-12 03:14 CST] has not changed. NeRF-W cleans well-photographed places; it does
+L234 [2026-12-12 03:14 CST] not create coverage where photos do not exist.
+L235 [2026-12-12 03:14 CST] list item: - **RealityScan Mobile** (Epic, free) is the phone-capture path for
+L236 [2026-12-12 03:14 CST] individual objects: scan, Epic cloud reconstructs, export via
+L237 [2026-12-12 03:14 CST] Sketchfab as FBX/OBJ. A scan yields a **static mesh**, not voxel
+L238 [2026-12-12 03:14 CST] data — it sits inside the voxel world, it is not the world mesh.
+L239 [2026-12-12 03:14 CST] list item: - Practical first step (later, on a real machine): pick one
+L240 [2026-12-12 03:14 CST] well-photographed place, pull its Mapillary images, run a
+L241 [2026-12-12 03:14 CST] Gaussian Splatting reconstruction, and place the result as a
+L242 [2026-12-12 03:14 CST] static mesh in the voxel world. Do not attempt a world-scale
+L243 [2026-12-12 03:14 CST] pipeline.
+L244 [2026-12-12 03:14 CST] (blank line)
+L245 [2026-12-12 03:14 CST] heading: 6. Mike's next steps (in order)
+L246 [2026-12-12 03:14 CST] (blank line)
+L247 [2026-12-12 03:14 CST] list item: 1. **Say the word on the repo apply.** The scaffold is staged in
+L248 [2026-12-12 03:14 CST] `scaffold/`; it needs your explicit go-ahead to run
+L249 [2026-12-12 03:14 CST] `REPO_APPLY_CONFIRMED=1 bash scaffold/apply.sh` against a local
+L250 [2026-12-12 03:14 CST] clone. (The clone's execution-risk flag is the reason this is
+L251 [2026-12-12 03:14 CST] gated on you, not on me.)
+L252 [2026-12-12 03:14 CST] list item: 2. **Provision the cloud VM** per `cloud/README.md` (16-32 vCPU,
+L253 [2026-12-12 03:14 CST] 64 GB RAM, 500 GB disk), link Epic + GitHub for the engine image,
+L254 [2026-12-12 03:14 CST] and run `bash cloud/build.sh`. Fix whatever the first compile
+L255 [2026-12-12 03:14 CST] reports — small UHT/include errors are expected.
+L256 [2026-12-12 03:14 CST] list item: 3. **First real-data proof** (after the compile passes): open the
+L257 [2026-12-12 03:14 CST] `.uproject` in UE 5.8, create a `UElevationDataSource` asset
+L258 [2026-12-12 03:14 CST] pointing at a `.vhf` from one real SRTM tile via
+L259 [2026-12-12 03:14 CST] `tools/preprocess.py`, call `RequestRegion` for the tile's bounds,
+L260 [2026-12-12 03:14 CST] and confirm `GridWidth`/`GridHeight` match and
+L261 [2026-12-12 03:14 CST] `GetFilledVoxelCount()` is non-zero.
+L262 [2026-12-12 03:14 CST] list item: 4. **Google Elevation key** (optional, later): create it in the
+L263 [2026-12-12 03:14 CST] Google Cloud Console, set `GOOGLE_MAPS_API_KEY`, and run
+L264 [2026-12-12 03:14 CST] `tools/google_elevation.py --center 52.27,-113.81 --size 64`.
+L265 [2026-12-12 03:14 CST] list item: 5. **Decide the next loader.** Hyperspectral / ocean / soil /
+L266 [2026-12-12 03:14 CST] geophysical are still TODOs; say which one matters first and it
+L267 [2026-12-12 03:14 CST] gets built the same way elevation was.
+--- UPDATE LOG (append-only) ---
+[2026-12-12 03:14 CST] Comment file created, covering all 267 lines of Docs/BUILD_REPORT.md as corrected. Corrected 2026-12-12: added a dated update note at the top. The original 2026-12-10 text said nothing was pushed to GitHub and the scaffold was staged, not applied. That was true when written and false after 2026-12-11, when the scaffold was applied and pushed to main at Mike's direction (commits 14432a6, b93d9b0, 4f19441). The stale text was pushed unchanged; this correction records the true state. Code remains uncompiled in Unreal.

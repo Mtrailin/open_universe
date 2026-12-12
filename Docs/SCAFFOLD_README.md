@@ -1,13 +1,15 @@
 # Scaffold — what turns open_universe into a buildable UE 5.8 project
 
-STAGED, NOT APPLIED. Nothing in this folder has been copied into the repo
-(`../repo/`). The repo clone failed an execution-risk check (same as the
-earlier clone), so no file here was applied, built, or tested against it.
-Apply with `bash scaffold/apply.sh` ONLY on the UE 5.8 build machine, after
-Mike reviews the diff. The script refuses to run unless
-`REPO_APPLY_CONFIRMED=1` is in the environment.
+APPLIED AND PUSHED 2026-12-11, at Mike's explicit direction. This
+scaffold and the voxel bridge were copied into the repo and pushed to
+`main` on GitHub (commits `14432a6` and `b93d9b0`; engine-image tag
+bump to `dev-5.8.3` in `4f19441`). Earlier versions of this file said
+"STAGED, NOT APPLIED" — that was true when written on 2026-12-10 and
+stopped being true the next day; the stale text was pushed unchanged
+and has now been corrected. The code is still uncompiled in Unreal;
+the first compile runs on a cloud VM (see `cloud/README.md`).
 
-## What the repo is missing (from APPLY.md)
+## What the repo was missing (from APPLY.md)
 
 The repo is voxel C++ modules only: no `.uproject`, no `Target.cs`, no
 `.Build.cs`, and the classes the headers reference (`UVoxelChunk`,
@@ -36,9 +38,9 @@ closed the loader gaps; this scaffold closes the project gaps.
 | `Source/VoxelWorldCore/Private/VoxelWorldActor.cpp` | `Source/VoxelWorldCore/Private/` | Actor implementation |
 | `Source/VoxelWorldCore/Public/VoxelWorldSubsystem.h` | `Source/VoxelWorldCore/Public/` | `UVoxelWorldSubsystem`: finds/spawns the world actor |
 | `Source/VoxelWorldCore/Private/VoxelWorldSubsystem.cpp` | `Source/VoxelWorldCore/Private/` | Subsystem implementation |
-| `apply.sh` | — (run from `voxel-bridge/`) | Copies scaffold + bridge files into `repo/`; NOT run here |
+| `apply.sh` | — (run from `voxel-bridge/`) | Copies scaffold + bridge files into `repo/`; run 2026-12-11 to apply before pushing |
 
-`apply.sh` also copies the bridge files per APPLY.md (`core/VoxelHeightfield`
+`apply.sh` also copied the bridge files per APPLY.md (`core/VoxelHeightfield`
 into `Source/VoxelDataIngest/`, `core/VoxelMesher` into
 `Source/VoxelWorldCore/`, `ue/VoxelDataPacket.h`,
 `ue/VoxelDataSourceUtils.h`, the two loader replacements, and the
@@ -81,8 +83,9 @@ nothing project-internal. That is why the dependency-free mesher core
 
 ## First compile (on the UE 5.8 build machine)
 
-See `../cloud/README.md`. In short: apply, open the `.uproject` in the
-UE 5.8 editor (or run the Docker build), fix whatever UHT/U​BT complains
-about — none of this has ever been through the UE compiler — then create
-a `UElevationDataSource` asset pointing at a `.vhf` from one real SRTM
-tile and call `RequestRegion` for the tile's bounds.
+See `cloud/README.md` in the repo. In short: clone, open the
+`.uproject` in the UE 5.8 editor (or run the Docker build), fix
+whatever UHT/UBT complains about — none of this has ever been through
+the UE compiler — then create a `UElevationDataSource` asset pointing
+at a `.vhf` from one real SRTM tile and call `RequestRegion` for the
+tile's bounds.
