@@ -33,12 +33,11 @@ Epic Games account:
    EpicGames GitHub organisation.
 2. Create a GitHub personal access token with `read:packages` scope.
 3. On the VM: `echo <TOKEN> | docker login ghcr.io -u <GITHUB_USERNAME> --password-stdin`
-4. Check access: `docker pull ghcr.io/epicgames/unreal-engine:dev-5.8.2`
-   (use `dev-5.8.3` or newer when available).
+4. Check access: `docker pull ghcr.io/epicgames/unreal-engine:dev-5.8.3`
 
 Do NOT use `dev-5.8.1` / `dev-slim-5.8.1`: that image has a bug where a
 UBA file decompresses to a 1 TB file on disk and fills the drive. It is
-reported fixed in 5.8.3.
+fixed in 5.8.3. Avoid `dev-5.8.2` too — it was never tested for that bug.
 
 ## 3. On the VM
 
@@ -47,12 +46,10 @@ reported fixed in 5.8.3.
 sudo apt-get update && sudo apt-get install -y docker.io
 sudo usermod -aG docker $USER   # log out and back in, or use sudo docker
 
-# The project (after Mike reviews and approves the apply)
+# The project (the voxel bridge + UE 5.8 scaffold are already applied
+# and pushed to main; a fresh clone is build-ready)
 git clone https://github.com/Mtrailin/open_universe.git
 cd open_universe
-# copy voxel-bridge/ onto the VM (scp / rsync / R2), then:
-REPO_APPLY_CONFIRMED=1 bash /path/to/voxel-bridge/scaffold/apply.sh
-# (apply.sh copies the bridge + scaffold into this clone; it never pushes.)
 
 # Build the image and run the first compile
 bash cloud/build.sh

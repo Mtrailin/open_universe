@@ -9,12 +9,12 @@
 # Base image: Epic's official container image, ghcr.io/epicgames/unreal-engine.
 # Pulling it requires linking your Epic Games account to GitHub and joining
 # the EpicGames organisation, then `docker login ghcr.io` with a GitHub
-# token (see cloud/README.md). Tag dev-5.8.2 is the confirmed-working one
-# at the time of writing; 5.8.3+ is preferred when available (5.8.1 had a
-# bug where a UBA file decompressed to a 1 TB file on disk -- fixed in
-# 5.8.3 -- so do NOT use dev-5.8.1 or dev-slim-5.8.1).
+# token (see cloud/README.md). Tag dev-5.8.3 is the default: 5.8.1 had a
+# bug where a UBA file decompressed to a 1 TB file on disk, fixed in
+# 5.8.3. Do NOT use dev-5.8.1 or dev-slim-5.8.1, and avoid dev-5.8.2 --
+# it was never tested for that bug.
 #
-# Build context MUST be the repo root (after scaffold/apply.sh), because
+# Build context MUST be the repo root, because
 # the project files are copied from there:
 #   docker build -f cloud/Dockerfile -t openuniverse:5.8 .
 # The compile itself runs at container start (see compile.sh), not during
@@ -24,7 +24,7 @@
 # No GPU is needed: compiling does not use the GPU. The editor needs one
 # to run, the compiler does not.
 
-ARG UE_TAG=dev-5.8.2
+ARG UE_TAG=dev-5.8.3
 FROM ghcr.io/epicgames/unreal-engine:${UE_TAG}
 
 # The Epic images run as user `ue4` with home /home/ue4; the engine is
